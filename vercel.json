@@ -6,6 +6,7 @@
     { "source": "/auth/(.*)", "destination": "/api/index.py" },
     { "source": "/files", "destination": "/api/index.py" },
     { "source": "/files/(.*)", "destination": "/api/index.py" },
-    { "source": "/candidates", "destination": "/api/index.py" }
+    { "source": "/candidates", "destination": "/api/index.py" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
