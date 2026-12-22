@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     onedrive_tenant_id: str = "common"
     onedrive_redirect_uri: str = "http://localhost:8000/auth/onedrive/callback"
     frontend_url: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_upload_mb: int = 10
 
 

@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config import get_settings
 from app.database import Base, engine, run_safe_migrations
 from app.routers import auth_onedrive, candidates, files
 from cloud_storage import (
@@ -25,9 +26,11 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Cloud File Storage PoC", version="0.2.0", lifespan=lifespan)
 
+_origins = [o.strip() for o in get_settings().cors_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
