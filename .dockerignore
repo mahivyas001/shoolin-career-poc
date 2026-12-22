@@ -1,0 +1,16 @@
+.git
+.pytest_cache
+frontend
+docs
+reusability-demo
+scripts
+backend/tests
+**/.env
+**/.env.example
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+docker-compose.yml
+render.yaml
+README.md
