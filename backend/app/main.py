@@ -26,7 +26,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Cloud File Storage PoC", version="0.2.0", lifespan=lifespan)
 
-_origins = [o.strip() for o in get_settings().cors_origins.split(",") if o.strip()]
+_origins = [o.strip().rstrip("/") for o in get_settings().cors_origins.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,

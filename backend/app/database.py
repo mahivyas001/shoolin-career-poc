@@ -20,7 +20,7 @@ def _build_engine():
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
-    return create_engine(url, connect_args=connect_args, future=True)
+    return create_engine(url, connect_args=connect_args, pool_pre_ping=True, future=True)
 
 
 engine = _build_engine()
