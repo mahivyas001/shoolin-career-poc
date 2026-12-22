@@ -1,13 +1,40 @@
 {
-  "buildCommand": "cd frontend && npm install && npm run build",
-  "outputDirectory": "frontend/dist",
-  "routes": [
-    { "src": "/health", "dest": "/api/index.py" },
-    { "src": "/auth/(.*)", "dest": "/api/index.py" },
-    { "src": "/files", "dest": "/api/index.py" },
-    { "src": "/files/(.*)", "dest": "/api/index.py" },
-    { "src": "/candidates", "dest": "/api/index.py" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
-  ]
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": { "type": "service", "service": "shoolin-career-poc-api" }
+    },
+    {
+      "source": "/auth/(.*)",
+      "destination": { "type": "service", "service": "shoolin-career-poc-api" }
+    },
+    {
+      "source": "/files",
+      "destination": { "type": "service", "service": "shoolin-career-poc-api" }
+    },
+    {
+      "source": "/files/(.*)",
+      "destination": { "type": "service", "service": "shoolin-career-poc-api" }
+    },
+    {
+      "source": "/candidates",
+      "destination": { "type": "service", "service": "shoolin-career-poc-api" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "type": "service", "service": "shoolin-career-poc-web" }
+    }
+  ],
+  "services": {
+    "shoolin-career-poc-api": {
+      "root": "backend",
+      "entrypoint": "app.main:app",
+      "buildCommand": "pip install -r requirements.txt"
+    },
+    "shoolin-career-poc-web": {
+      "root": "frontend",
+      "framework": "vite",
+      "buildCommand": "npm install && npm run build"
+    }
+  }
 }
