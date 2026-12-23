@@ -5,5 +5,11 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    proxy: {
+      "/health": "http://localhost:8000",
+      "/auth": "http://localhost:8000",
+      "/files": "http://localhost:8000",
+      "/candidates": "http://localhost:8000",
+    },
   },
 });
