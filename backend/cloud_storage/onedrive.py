@@ -273,6 +273,7 @@ class OneDriveProvider(StorageProvider):
         file_bytes: bytes,
         original_name: str,
         content_type: str | None = None,
+        target_filename: str | None = None,
     ) -> UploadResult:
         ext, canonical_mime = validate_resume(
             file_bytes=file_bytes,
@@ -280,7 +281,7 @@ class OneDriveProvider(StorageProvider):
             content_type=content_type,
             max_size_bytes=self.max_file_size_bytes,
         )
-        storage_filename = f"{uuid.uuid4()}{ext}"
+        storage_filename = target_filename or f"{uuid.uuid4()}{ext}"
         encoded_name = quote(storage_filename, safe="")
         simple_url = f"{GRAPH_BASE_URL}/me/drive/special/approot:/{encoded_name}:/content"
         session_url = f"{GRAPH_BASE_URL}/me/drive/special/approot:/{encoded_name}:/createUploadSession"

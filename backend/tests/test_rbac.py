@@ -34,6 +34,7 @@ class InMemoryStorageProvider(StorageProvider):
         file_bytes: bytes,
         original_name: str,
         content_type: str | None = None,
+        target_filename: str | None = None,
     ) -> UploadResult:
         ext, mime = validate_resume(file_bytes, original_name, content_type=content_type)
         file_id = f"mock-{uuid.uuid4()}"
@@ -41,10 +42,10 @@ class InMemoryStorageProvider(StorageProvider):
         return UploadResult(
             provider="onedrive",
             provider_file_id=file_id,
-            storage_filename=f"{uuid.uuid4()}{ext}",
+            storage_filename=target_filename or f"{uuid.uuid4()}{ext}",
             size_bytes=len(file_bytes),
             mime_type=mime,
-            storage_path=f"/drive/special/approot/mock{ext}",
+            storage_path=f"/drive/special/approot/{target_filename or f'mock{ext}'}",
         )
 
     def download_stream(self, provider_file_id: str, chunk_size: int = 65536) -> Iterator[bytes]:
@@ -318,3 +319,24 @@ def test_compensating_delete_when_db_commit_fails(client: TestClient) -> None:
 
     # Compensating delete must have removed the uploaded file from provider
     assert len(mock_provider.files) == 0
+
+
+def test_candidate_resume_naming_and_collision_suffix(client: TestClient) -> None:
+    headers = {"X-User-Id": "cand-1", "X-User-Role": "candidate"}
+    r1 = client.post(
+        "/candidates",
+        headers=headers,
+        data={"name": "Rahul Sharma!", "email": "r1@example.com", "contact_number": "111"},
+        files={"resume": ("my_cv.pdf", VALID_PDF, "application/pdf")},
+    )
+    assert r1.status_code == 201
+    assert r1.json()["file"]["storage_filename"] == "rahul_sharma_resume.pdf"
+
+    r2 = client.post(
+        "/candidates",
+        headers=headers,
+        data={"name": "Rahul Sharma", "email": "r2@example.com", "contact_number": "222"},
+        files={"resume": ("my_cv.pdf", VALID_PDF, "application/pdf")},
+    )
+    assert r2.status_code == 201
+    assert r2.json()["file"]["storage_filename"] == "rahul_sharma_resume_2.pdf"

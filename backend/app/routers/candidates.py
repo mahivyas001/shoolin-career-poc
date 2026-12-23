@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
@@ -9,6 +12,30 @@ from app.schemas import CandidateResponse
 from cloud_storage import StorageProvider
 
 router = APIRouter(prefix="/candidates", tags=["candidates"])
+
+
+def _sanitize_candidate_name(name: str) -> str:
+    lowered = re.sub(r"\s+", "_", name.strip().lower())
+    cleaned = re.sub(r"[^a-z0-9_]", "", lowered)
+    cleaned = re.sub(r"_+", "_", cleaned).strip("_")
+    return cleaned or "candidate"
+
+
+def _build_candidate_storage_filename(db: Session, candidate_name: str, ext: str) -> str:
+    base = f"{_sanitize_candidate_name(candidate_name)}_resume"
+    existing = {
+        row[0]
+        for row in db.query(FileRecord.storage_filename)
+        .filter(FileRecord.storage_filename.like(f"{base}%{ext}"))
+        .all()
+    }
+    candidate_filename = f"{base}{ext}"
+    if candidate_filename not in existing:
+        return candidate_filename
+    counter = 2
+    while f"{base}_{counter}{ext}" in existing:
+        counter += 1
+    return f"{base}_{counter}{ext}"
 
 
 @router.post("", response_model=CandidateResponse, status_code=status.HTTP_201_CREATED)
@@ -44,10 +71,13 @@ async def register_candidate(
 
     file_bytes = await resume.read()
     original_name = resume.filename or "resume.pdf"
+    ext = Path(original_name).suffix.lower() or ".pdf"
+    target_filename = _build_candidate_storage_filename(db, name, ext)
     result = provider.upload(
         file_bytes=file_bytes,
         original_name=original_name,
         content_type=resume.content_type,
+        target_filename=target_filename,
     )
 
     candidate = Candidate(

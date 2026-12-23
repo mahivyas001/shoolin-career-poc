@@ -13,6 +13,7 @@ class DropboxProvider(StorageProvider):
         file_bytes: bytes,
         original_name: str,
         content_type: str | None = None,
+        target_filename: str | None = None,
     ) -> UploadResult:
         raise NotImplementedError("DropboxProvider.upload is not implemented in this PoC.")
 
